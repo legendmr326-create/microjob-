@@ -27,6 +27,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import org.json.JSONObject;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -143,6 +144,7 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
+        showSplash();
         setContentView(root);
         requestNotificationPermissionOnFirstLaunch();
         webView.loadUrl(HOME_URL);
@@ -315,7 +317,24 @@ public class MainActivity extends Activity {
     }
 
     private void showSplash() {
-        // Intentionally no branded loading overlay; show the app screen directly.
+        if (root == null || splash != null) return;
+        splash = new FrameLayout(this);
+        splash.setBackgroundColor(Color.rgb(220, 227, 227));
+        splash.setClickable(true);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.workzen_logo);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int logoSize = dp(160);
+        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(
+            logoSize, logoSize, Gravity.CENTER
+        );
+        splash.addView(logo, logoParams);
+
+        root.addView(splash, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
     }
     private void hideSplash() {
         if (splash != null) {
