@@ -5551,33 +5551,42 @@ html[data-theme-effective="light"] nav.nav-glass .nav-btn:not(.text-amber-300){c
 (function () {
     if (new URLSearchParams(window.location.search).get('app') !== '1') return;
 
-    function addStatusLabelIcons() {
+    function styleStatusLabels() {
         const items = [
-            { id: 'statPending', icon: 'fa-solid fa-clock', label: 'pending' },
-            { id: 'statApproved', icon: 'fa-solid fa-check', label: 'approved' },
-            { id: 'statRejected', icon: 'fa-solid fa-xmark', label: 'rejected' }
+            { id: 'statPending', label: 'Pending', icon: 'fa-regular fa-clock', size: '9px' },
+            { id: 'statApproved', label: 'Approved', icon: 'fa-solid fa-circle-check', size: '10px' },
+            { id: 'statRejected', label: 'Rejected', icon: 'fa-solid fa-circle-xmark', size: '10px' }
         ];
 
         items.forEach(function (item) {
             const value = document.getElementById(item.id);
             const label = value && value.previousElementSibling;
-            if (!label || label.textContent.trim().toLowerCase() !== item.label) return;
-            if (label.querySelector('.workzen-app-status-icon')) return;
+            if (!label) return;
+
+            const currentText = label.textContent.trim().toLowerCase();
+            if (currentText !== item.label.toLowerCase()) return;
+
+            const oldIcon = label.querySelector('.workzen-app-status-icon');
+            if (oldIcon) oldIcon.remove();
+
+            label.textContent = item.label;
+            label.style.textTransform = 'none';
 
             const icon = document.createElement('i');
             icon.className = item.icon + ' workzen-app-status-icon';
             icon.setAttribute('aria-hidden', 'true');
-            icon.style.fontSize = item.id === 'statPending' ? '9px' : '10px';
-            icon.style.marginRight = '4px';
+            icon.style.fontSize = item.size;
+            icon.style.marginRight = '5px';
             icon.style.verticalAlign = '1px';
+            icon.style.color = 'inherit';
             label.insertBefore(icon, label.firstChild);
         });
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', addStatusLabelIcons, { once: true });
+        document.addEventListener('DOMContentLoaded', styleStatusLabels, { once: true });
     } else {
-        addStatusLabelIcons();
+        styleStatusLabels();
     }
 })();
 </script>
