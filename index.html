@@ -5583,8 +5583,7 @@ html[data-theme-effective="light"] nav.nav-glass .nav-btn:not(.text-amber-300){c
 </div>
 <script id="workzen-app-status-label-icons">
 (function () {
-    if (new URLSearchParams(window.location.search).get('app') !== '1') return;
-
+    // Apply the same status-label icons on the website and Android app.
     function styleStatusLabels() {
         const items = [
             { id: 'statPending', label: 'Pending', icon: 'fa-regular fa-clock', size: '9px' },
