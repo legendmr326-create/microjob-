@@ -39,10 +39,32 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Add supplied WorkZen logo
+      - name: Prepare transparent WorkZen logo
         run: |
+          python3 -m pip install --quiet pillow
           mkdir -p android-app/app/src/main/res/drawable-nodpi
-          cp android-app/workzen-logo.jpg android-app/app/src/main/res/drawable-nodpi/workzen_logo.jpg
+          python3 - <<'PY'
+          from PIL import Image
+          src = Image.open("android-app/workzen-logo.jpg").convert("RGBA")
+          pixels = src.load()
+          for y in range(src.height):
+              for x in range(src.width):
+                  r, g, b, _ = pixels[x, y]
+                  # Remove the near-white square while keeping the blue/orange logo.
+                  chroma = max(r, g, b) - min(r, g, b)
+                  alpha = max(0, min(255, int((chroma - 8) * 1.35)))
+                  if alpha == 0:
+                      pixels[x, y] = (r, g, b, 0)
+                  else:
+                      # Reduce the white matte around antialiased logo edges.
+                      pixels[x, y] = (
+                          min(255, max(0, int((r - 255 * (1 - alpha / 255)) / (alpha / 255)))),
+                          min(255, max(0, int((g - 255 * (1 - alpha / 255)) / (alpha / 255)))),
+                          min(255, max(0, int((b - 255 * (1 - alpha / 255)) / (alpha / 255)))),
+                          alpha
+                      )
+          src.save("android-app/app/src/main/res/drawable-nodpi/workzen_logo.png")
+          PY
 
       - name: Build signed debug APK
         working-directory: android-app
