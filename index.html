@@ -2384,25 +2384,14 @@ function copyText(v,btn){var l=btn.querySelector('span');function msg(t){l.textC
                 const claimRes = await client.from('bonus_claims').select('*').eq('email', email).maybeSingle();
                 if (claimRes.error) throw claimRes.error;
                 window.__bonusRow = claimRes.data || null;
-                const refRes = await client.from('referrals').select('*').eq('referrer_code', code);
-                if (refRes.error) throw refRes.error;
-                const referrals = refRes.data || [];
+                // Aggregate referral/KYC stats server-side so RLS never exposes another user's KYC records.
+                const statsRes = await client.rpc('get_my_referral_stats');
+                if (statsRes.error) throw statsRes.error;
+                const stats = Array.isArray(statsRes.data) ? (statsRes.data[0] || {}) : (statsRes.data || {});
                 const rc = document.getElementById('referredCount');
-                if (rc) rc.innerText = referrals.length;
-                let successfulCount = 0;
-                if (referrals.length) {
-                    const refereeEmails = [...new Set(referrals.map(r => String(r.referee_email || r.referred_email || '').trim().toLowerCase()).filter(Boolean))];
-                    if (refereeEmails.length) {
-                        const approvedKyc = await client.from(KYC_TABLE).select('user_email, status').in('user_email', refereeEmails);
-                        if (approvedKyc.error) throw approvedKyc.error;
-                        const approvedEmails = new Set((approvedKyc.data || [])
-                            .filter(k => String(k.status || '').trim().toLowerCase() === 'approved')
-                            .map(k => String(k.user_email || '').trim().toLowerCase()));
-                        successfulCount = refereeEmails.filter(refEmail => approvedEmails.has(refEmail)).length;
-                    }
-                }
+                if (rc) rc.innerText = Number(stats.total_referrals || 0);
                 const successfulEl = document.getElementById('successfulReferralCount');
-                if (successfulEl) successfulEl.innerText = successfulCount;
+                if (successfulEl) successfulEl.innerText = Number(stats.successful_referrals || 0);
             } catch (e) {
                 console.warn('referral load failed', e);
                 if (!kycChecked && currentUser) {
