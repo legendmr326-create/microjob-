@@ -746,6 +746,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     </div>
                 </div>
 
+                <!-- APP DASHBOARD SHORTCUTS -->
+                <div id="workzen-app-extra-actions" class="grid grid-cols-2 gap-4 py-1">
+                    <button type="button" onclick="switchTab('digitalservice')" class="flex flex-col items-center justify-center gap-2.5 text-center">
+                        <span class="w-14 h-14 aspect-square rounded-xl bg-sky-500/15 border border-sky-300/20 flex items-center justify-center text-sky-300 text-2xl"><i class="fa-solid fa-laptop-code"></i></span>
+                        <span class="text-xs font-bold text-white">Digital Service</span>
+                    </button>
+                    <button type="button" onclick="switchTab('adforEarn')" class="flex flex-col items-center justify-center gap-2.5 text-center">
+                        <span class="w-14 h-14 aspect-square rounded-xl bg-violet-500/15 border border-violet-300/20 flex items-center justify-center text-violet-300 text-2xl"><i class="fa-solid fa-circle-play"></i></span>
+                        <span class="text-xs font-bold text-white">Ad for Earn</span>
+                    </button>
+                </div>
+
                 <!-- JOB BOARD (single place where all jobs show) -->
                 <div id="jobBoard" class="space-y-3">
                 <div class="flex items-center gap-2"><h2 class="text-base font-bold text-white">Active Jobs</h2><span class="text-xs font-semibold text-emerald-300">(<span id="activeJobsCount">0</span>)</span></div>
@@ -756,6 +768,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
             </div>
+
+        <!-- TAB: DIGITAL SERVICE -->
+        <div id="tab-digitalservice" class="space-y-3.5 hidden">
+            <button type="button" onclick="switchTab('dashboard')" class="text-xs font-semibold text-violet-200/80 flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+                <span class="mx-auto w-14 h-14 aspect-square rounded-xl bg-sky-500/15 border border-sky-300/20 flex items-center justify-center text-sky-300 text-2xl"><i class="fa-solid fa-laptop-code"></i></span>
+                <h2 class="text-base font-bold text-white">Digital Service</h2>
+                <p class="text-sm text-violet-100/75">ডিজিটাল সার্ভিসের কাজ ও সেবাগুলো এখানে দেখানো হবে।</p>
+            </div>
+        </div>
+
+        <!-- TAB: AD FOR EARN (COMING SOON) -->
+        <div id="tab-adforEarn" class="space-y-3.5 hidden">
+            <button type="button" onclick="switchTab('dashboard')" class="text-xs font-semibold text-violet-200/80 flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+                <span class="mx-auto w-14 h-14 aspect-square rounded-xl bg-violet-500/15 border border-violet-300/20 flex items-center justify-center text-violet-300 text-2xl"><i class="fa-solid fa-circle-play"></i></span>
+                <h2 class="text-base font-bold text-white">Ad for Earn</h2>
+                <p class="text-sm text-violet-100/75">এই ফিচারটি এখনো চালু করা হয়নি। শীঘ্রই চালু করা হবে।</p>
+                <span class="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-300/25 px-3 py-1 text-[11px] font-bold text-amber-300">Coming Soon</span>
+            </div>
+        </div>
 
         <!-- TAB: JOB POST (balance + open post form) -->
         <div id="tab-newjob" class="space-y-3.5 hidden">
@@ -1520,7 +1553,7 @@ function copyText(v,btn){var l=btn.querySelector('span');function msg(t){l.textC
         let passwordResetEmail = '';
         let passwordResetResendAt = 0;
         let passwordResetResendTimer = null;
-        const ALL_TABS = ['dashboard', 'newjob', 'jobdetail', 'applications', 'notifications', 'history', 'deposit', 'withdraw', 'refer', 'profile', 'admin', 'help', 'about', 'terms', 'support', 'settings'];
+        const ALL_TABS = ['dashboard', 'digitalservice', 'adforEarn', 'newjob', 'jobdetail', 'applications', 'notifications', 'history', 'deposit', 'withdraw', 'refer', 'profile', 'admin', 'help', 'about', 'terms', 'support', 'settings'];
         // Keep job categories centralized so the form and dashboard filters stay in sync.
         const JOB_CATEGORIES = [
             { value: 'YouTube', label: 'YouTube Video Watch & Like', chip: 'YouTube' },
