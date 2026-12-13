@@ -5547,5 +5547,39 @@ html[data-theme-effective="light"] nav.nav-glass .nav-btn:not(.text-amber-300){c
     <button id="kycPhotoCameraCapture" type="button" onclick="captureKycPhotoFromCamera()" disabled class="mt-4 w-16 h-16 rounded-full border-4 border-white bg-rose-600 shadow-lg disabled:opacity-40" aria-label="ছবি তুলুন"><i class="fa-solid fa-camera text-white text-2xl"></i></button>
     <p class="hidden text-xs text-white/60 mt-3">ছবি তোলার পর নিচে থাকা ❌ বা ✔️ বাটন দিয়ে নিশ্চিত করুন</p>
 </div>
+<script id="workzen-app-status-label-icons">
+(function () {
+    if (new URLSearchParams(window.location.search).get('app') !== '1') return;
+
+    function addStatusLabelIcons() {
+        const items = [
+            { id: 'statPending', icon: 'fa-solid fa-clock', label: 'pending' },
+            { id: 'statApproved', icon: 'fa-solid fa-check', label: 'approved' },
+            { id: 'statRejected', icon: 'fa-solid fa-xmark', label: 'rejected' }
+        ];
+
+        items.forEach(function (item) {
+            const value = document.getElementById(item.id);
+            const label = value && value.previousElementSibling;
+            if (!label || label.textContent.trim().toLowerCase() !== item.label) return;
+            if (label.querySelector('.workzen-app-status-icon')) return;
+
+            const icon = document.createElement('i');
+            icon.className = item.icon + ' workzen-app-status-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.style.fontSize = item.id === 'statPending' ? '9px' : '10px';
+            icon.style.marginRight = '4px';
+            icon.style.verticalAlign = '1px';
+            label.insertBefore(icon, label.firstChild);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addStatusLabelIcons, { once: true });
+    } else {
+        addStatusLabelIcons();
+    }
+})();
+</script>
 </body>
 </html>
