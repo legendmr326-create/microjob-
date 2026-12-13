@@ -4292,6 +4292,11 @@ alter table public.kyc_verifications add column if not exists personal_details_j
                 updateNotifBadge(0);
                 return;
             }
+            // Opening the notification screen marks all currently visible notices as read for this user only.
+            if (currentTabId === 'notifications') {
+                const { error: readError } = await supabaseClient.rpc('workzen_mark_my_notifications_read');
+                if (readError) console.warn('Could not mark notifications as read:', readError);
+            }
             const { data, error } = await supabaseClient.rpc('workzen_get_my_notifications');
             if (error) {
                 console.error('Notification load failed:', error);
@@ -4300,7 +4305,7 @@ alter table public.kyc_verifications add column if not exists personal_details_j
                 return;
             }
             const rows = data || [];
-            updateNotifBadge(rows.length);
+            updateNotifBadge(rows.filter(n => !n.is_read).length);
             if (clearBtn) clearBtn.classList.toggle('hidden', rows.length === 0);
             if (!rows.length) {
                 container.innerHTML = '<div class="text-center py-8 text-violet-200/60 text-xs">এখনো কোনো নোটিফিকেশন নেই।</div>';
@@ -4322,7 +4327,7 @@ alter table public.kyc_verifications add column if not exists personal_details_j
         function deleteNotification(id) {
             if (!supabaseClient || !currentUser || !currentUser.email || !Number.isFinite(Number(id))) return;
             niceConfirm('এই নোটিফিকেশনটি মুছে ফেলবেন?', async () => {
-                const { error } = await supabaseClient.from('notifications').delete().eq('id', Number(id)).ilike('user_email', currentUser.email);
+                const { error } = await supabaseClient.rpc('workzen_delete_my_notification', { p_notification_id: Number(id) });
                 if (error) {
                     console.error('Notification delete failed:', error);
                     niceAlert('নোটিফিকেশন মুছতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
@@ -4335,7 +4340,7 @@ alter table public.kyc_verifications add column if not exists personal_details_j
         function deleteAllNotifications() {
             if (!supabaseClient || !currentUser || !currentUser.email) return;
             niceConfirm('আপনার সব নোটিফিকেশন মুছে ফেলবেন?', async () => {
-                const { error } = await supabaseClient.from('notifications').delete().ilike('user_email', currentUser.email);
+                const { error } = await supabaseClient.rpc('workzen_delete_all_my_notifications');
                 if (error) {
                     console.error('All notifications delete failed:', error);
                     niceAlert('নোটিফিকেশন মুছতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
